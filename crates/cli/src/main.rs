@@ -1,16 +1,21 @@
 use anyhow::{bail, Context, Result};
 use clap::{Parser, Subcommand, ValueEnum};
-use diagram_core::{layout_diagram, parse_diagram, LayoutConfig};
+use diagram_core::{
+    diff_diagrams, format_diagram, format_diff_markdown, format_diff_terminal, heal_diagram,
+    layout_diagram, parse_diagram, verify_diagram, HealOptions, LayoutConfig, Severity,
+    VerifyReport,
+};
 use diagram_render::{render_ascii, render_png, render_svg, PngOptions, SvgOptions, ThemeName};
 use std::fs;
-use std::io::{self, Read, Write};
+use std::io::{self, IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
+use std::process::ExitCode;
 
 #[derive(Parser, Debug)]
 #[command(
     name = "diagram-craft",
     version,
-    about = "A tiny pure-Rust diagram engine for AI agents — deterministic layout, SVG/PNG/ASCII export, and visual lint."
+    about = "A tiny pure-Rust diagram engine for AI agents — deterministic layout, SVG/PNG/ASCII export, and automatic overlap/clipping lint."
 )]
 struct Cli {
     #[command(subcommand)]
@@ -47,6 +52,90 @@ enum Commands {
         /// Render subtle dot grid background in SVG/PNG
         #[arg(long)]
         grid: bool,
+
+        /// Run geometric & semantic verify before rendering; refuse output if visual errors exist
+        #[arg(long)]
+        strict: bool,
+    },
+
+    /// Run geometric visual lint (overlap, text overflow, edge-node crossing, aspect ratio) & semantic checks
+    #[command(visible_alias = "lint")]
+    Verify {
+        /// Input file path, or '-' for stdin
+        input: String,
+
+        /// Output structured JSON diagnostics for AI agents & CI
+        #[arg(long)]
+        json: bool,
+
+        /// Exit with non-zero status on warnings as well as errors
+        #[arg(long)]
+        strict: bool,
+    },
+
+    /// Auto-repair common AI-generated Mermaid syntax issues, wrap long labels, and optimize layout direction
+    Heal {
+        /// Input file path, or '-' for stdin
+        input: String,
+
+        /// Write repaired source to a file (defaults to stdout)
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+
+        /// Overwrite input file in place
+        #[arg(short = 'i', long)]
+        in_place: bool,
+
+        /// Maximum display columns per label line before wrapping (CJK = 2 cols)
+        #[arg(long, default_value_t = 26)]
+        wrap_cols: usize,
+
+        /// Disable automatic TD <-> LR direction optimization
+        #[arg(long)]
+        no_optimize_direction: bool,
+
+        /// Emit JSON containing healed source and applied changes
+        #[arg(long)]
+        json: bool,
+    },
+
+    /// Format a diagram into deterministic canonical source
+    Fmt {
+        /// Input file path, or '-' for stdin
+        input: String,
+
+        /// Write formatted source to a file (defaults to stdout)
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+
+        /// Overwrite input file in place
+        #[arg(short = 'i', long)]
+        in_place: bool,
+
+        /// Check if input is already canonically formatted (exit 1 if changes needed)
+        #[arg(long)]
+        check: bool,
+    },
+
+    /// Compute semantic structural diff between two versions of a diagram
+    Diff {
+        /// Baseline (old) diagram file
+        old: String,
+
+        /// Updated (new) diagram file
+        new: String,
+
+        /// Output machine-readable JSON diff
+        #[arg(long)]
+        json: bool,
+
+        /// Output PR-ready Markdown diff report
+        #[arg(long)]
+        markdown: bool,
+
+        /// Disable ANSI colors in terminal output
+        #[arg(long)]
+        no_color: bool,
     },
 
     /// Inspect diagram structure and layout metrics as compact JSON
@@ -63,7 +152,17 @@ enum OutputFormat {
     Ascii,
 }
 
-fn main() -> Result<()> {
+fn main() -> ExitCode {
+    match run() {
+        Ok(code) => code,
+        Err(err) => {
+            eprintln!("error: {err:#}");
+            ExitCode::from(1)
+        }
+    }
+}
+
+fn run() -> Result<ExitCode> {
     let cli = Cli::parse();
     match cli.command {
         Commands::Render {
@@ -74,10 +173,23 @@ fn main() -> Result<()> {
             scale,
             font,
             grid,
+            strict,
         } => {
             let src = read_input(&input)?;
             let diagram = parse_diagram(&src)?;
             let layout = layout_diagram(&diagram, &LayoutConfig::default());
+
+            if strict {
+                let report = verify_diagram(&diagram, &layout);
+                if !report.passed {
+                    eprintln!(
+                        "render --strict aborted: {} visual error(s), {} warning(s)",
+                        report.errors, report.warnings
+                    );
+                    eprintln!("{}", format_verify_human(&report));
+                    return Ok(ExitCode::from(2));
+                }
+            }
 
             let theme_name = ThemeName::parse(&theme).with_context(|| {
                 format!(
@@ -126,11 +238,126 @@ fn main() -> Result<()> {
                     }
                 }
             }
+            Ok(ExitCode::SUCCESS)
         }
+
+        Commands::Verify {
+            input,
+            json,
+            strict,
+        } => {
+            let src = read_input(&input)?;
+            let diagram = parse_diagram(&src)?;
+            let layout = layout_diagram(&diagram, &LayoutConfig::default());
+            let report = verify_diagram(&diagram, &layout);
+
+            if json {
+                println!("{}", serde_json::to_string_pretty(&report)?);
+            } else {
+                print!("{}", format_verify_human(&report));
+            }
+
+            let ok = if strict {
+                report.strict_passed
+            } else {
+                report.passed
+            };
+            Ok(if ok {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::from(1)
+            })
+        }
+
+        Commands::Heal {
+            input,
+            output,
+            in_place,
+            wrap_cols,
+            no_optimize_direction,
+            json,
+        } => {
+            let src = read_input(&input)?;
+            let result = heal_diagram(
+                &src,
+                HealOptions {
+                    wrap_cols,
+                    optimize_direction: !no_optimize_direction,
+                },
+            )?;
+
+            if json {
+                println!("{}", serde_json::to_string_pretty(&result)?);
+            } else if in_place {
+                if input == "-" {
+                    bail!("--in-place cannot be used with stdin ('-')");
+                }
+                fs::write(&input, &result.source)?;
+                eprintln!("healed '{}' ({} change(s))", input, result.changes.len());
+            } else {
+                write_text_output(output.as_deref(), &result.source)?;
+            }
+            Ok(ExitCode::SUCCESS)
+        }
+
+        Commands::Fmt {
+            input,
+            output,
+            in_place,
+            check,
+        } => {
+            let src = read_input(&input)?;
+            let diagram = parse_diagram(&src)?;
+            let formatted = format_diagram(&diagram);
+
+            if check {
+                if src.replace("\r\n", "\n") == formatted.replace("\r\n", "\n") {
+                    return Ok(ExitCode::SUCCESS);
+                }
+                eprintln!("'{input}' is not canonically formatted");
+                return Ok(ExitCode::from(1));
+            }
+
+            if in_place {
+                if input == "-" {
+                    bail!("--in-place cannot be used with stdin ('-')");
+                }
+                fs::write(&input, &formatted)?;
+            } else {
+                write_text_output(output.as_deref(), &formatted)?;
+            }
+            Ok(ExitCode::SUCCESS)
+        }
+
+        Commands::Diff {
+            old,
+            new,
+            json,
+            markdown,
+            no_color,
+        } => {
+            let old_src = read_input(&old)?;
+            let new_src = read_input(&new)?;
+            let d1 = parse_diagram(&old_src).with_context(|| format!("failed to parse '{old}'"))?;
+            let d2 = parse_diagram(&new_src).with_context(|| format!("failed to parse '{new}'"))?;
+            let diff = diff_diagrams(&d1, &d2);
+
+            if json {
+                println!("{}", serde_json::to_string_pretty(&diff)?);
+            } else if markdown {
+                print!("{}", format_diff_markdown(&diff));
+            } else {
+                let use_color = !no_color && io::stdout().is_terminal();
+                print!("{}", format_diff_terminal(&diff, use_color));
+            }
+            Ok(ExitCode::SUCCESS)
+        }
+
         Commands::Inspect { input } => {
             let src = read_input(&input)?;
             let diagram = parse_diagram(&src)?;
             let layout = layout_diagram(&diagram, &LayoutConfig::default());
+            let report = verify_diagram(&diagram, &layout);
             let summary = serde_json::json!({
                 "kind": layout.kind.as_str(),
                 "title": layout.title,
@@ -142,11 +369,53 @@ fn main() -> Result<()> {
                 "crossings": layout.crossing_count,
                 "width": layout.width,
                 "height": layout.height,
+                "aspect_ratio": report.metrics.aspect_ratio,
+                "verify_passed": report.passed,
+                "errors": report.errors,
+                "warnings": report.warnings,
             });
             println!("{}", serde_json::to_string_pretty(&summary)?);
+            Ok(ExitCode::SUCCESS)
         }
     }
-    Ok(())
+}
+
+fn format_verify_human(report: &VerifyReport) -> String {
+    use std::fmt::Write;
+    let mut out = String::new();
+    let status = if report.strict_passed {
+        "PASS"
+    } else if report.passed {
+        "PASS (with warnings)"
+    } else {
+        "FAIL"
+    };
+    let _ = writeln!(
+        out,
+        "[{status}] {} error(s), {} warning(s), {} info | {}x{}px (aspect {:.2}:1, {} crossings)",
+        report.errors,
+        report.warnings,
+        report.infos,
+        report.metrics.width as i64,
+        report.metrics.height as i64,
+        report.metrics.aspect_ratio,
+        report.metrics.crossing_count
+    );
+    for d in &report.diagnostics {
+        let tag = match d.severity {
+            Severity::Error => "ERROR",
+            Severity::Warning => "WARN ",
+            Severity::Info => "INFO ",
+        };
+        let elems = if d.elements.is_empty() {
+            String::new()
+        } else {
+            format!(" [{}]", d.elements.join(", "))
+        };
+        let _ = writeln!(out, "  {tag} {}{elems}: {}", d.code, d.message);
+        let _ = writeln!(out, "        fix: {}", d.suggestion);
+    }
+    out
 }
 
 fn read_input(path: &str) -> Result<String> {
