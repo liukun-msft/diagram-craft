@@ -221,17 +221,26 @@ pub fn layout_graph(graph: &GraphDiagram, config: &LayoutConfig) -> LayoutResult
             (u, v)
         };
         if layers[dv] == layers[du] + 1 {
+            let card_extra = if graph.edges[ei].from_cardinality.is_some()
+                || graph.edges[ei].to_cardinality.is_some()
+            {
+                46.0
+            } else {
+                0.0
+            };
             if let Some(ref lbl) = graph.edges[ei].label {
                 let lm = measure_text(lbl, config.edge_font_size, false);
                 let needed = if horizontal {
-                    lm.width + 26.0
+                    lm.width + 30.0 + card_extra
                 } else {
-                    lm.height + 24.0
+                    lm.height + 26.0 + card_extra * 0.6
                 };
                 if needed > config.layer_spacing {
                     layer_extra_gap[layers[du]] =
                         layer_extra_gap[layers[du]].max(needed - config.layer_spacing);
                 }
+            } else if card_extra > 0.0 {
+                layer_extra_gap[layers[du]] = layer_extra_gap[layers[du]].max(24.0);
             }
         }
     }
@@ -558,21 +567,25 @@ fn measure_node(node: &Node, config: &LayoutConfig) -> (f64, f64, f64, f64) {
         let title_m = measure_text(&node.label, config.font_size, true);
         let header_h = (title_m.height + 16.0).max(34.0);
         let row_h = 24.0;
-        let mut max_row_w = title_m.width + 32.0;
+        let max_type_w = node
+            .attributes
+            .iter()
+            .map(|a| measure_text(&a.attr_type, config.subtitle_font_size, false).width)
+            .fold(52.0f64, f64::max);
+        let mut max_row_w = title_m.width + 36.0;
 
         for attr in &node.attributes {
-            let type_m = measure_text(&attr.attr_type, config.subtitle_font_size, false);
             let name_m = measure_text(&attr.name, config.subtitle_font_size, true);
             let key_w = attr
                 .key
                 .as_ref()
-                .map(|k| measure_text(k, config.subtitle_font_size - 1.0, true).width + 18.0)
+                .map(|k| measure_text(k, config.subtitle_font_size - 1.0, true).width + 20.0)
                 .unwrap_or(0.0);
-            let row_w = type_m.width + 14.0 + name_m.width + 14.0 + key_w + 28.0;
+            let row_w = 14.0 + max_type_w + 16.0 + name_m.width + 16.0 + key_w + 14.0;
             max_row_w = max_row_w.max(row_w);
         }
 
-        let w = max_row_w.max(176.0).ceil();
+        let w = max_row_w.max(184.0).ceil();
         let rows = node.attributes.len().max(1);
         let h = (header_h + rows as f64 * row_h + 12.0).ceil();
         return (w, h, title_m.width, title_m.height);

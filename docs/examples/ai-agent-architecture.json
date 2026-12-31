@@ -1,0 +1,75 @@
+{
+  "kind": "architecture",
+  "title": "AI Agent Deterministic Diagram Pipeline",
+  "direction": "LR",
+  "groups": [
+    { "id": "clients", "title": "AI Coding Agents" },
+    { "id": "engine", "title": "diagram-craft Engine (Pure Rust)" },
+    { "id": "outputs", "title": "Verified Artifacts" }
+  ],
+  "nodes": [
+    {
+      "id": "agent",
+      "label": "Claude / Copilot\n/ Codex / Cursor",
+      "badge": "agent",
+      "group": "clients",
+      "layer": 0
+    },
+    {
+      "id": "mcp",
+      "label": "Stdio MCP Server",
+      "subtitle": "JSON-RPC 2.0",
+      "badge": "gateway",
+      "group": "engine",
+      "layer": 1
+    },
+    {
+      "id": "layout",
+      "label": "Sugiyama & Seq\nLayout Engine",
+      "subtitle": "BTreeMap deterministic",
+      "badge": "service",
+      "group": "engine",
+      "layer": 2
+    },
+    {
+      "id": "verify",
+      "label": "Visual Linter",
+      "subtitle": "Overlap & clip check",
+      "badge": "monitor",
+      "group": "engine",
+      "layer": 2
+    },
+    {
+      "id": "svg",
+      "label": "Editorial SVG",
+      "subtitle": "4 curated themes",
+      "badge": "cloud",
+      "group": "outputs",
+      "layer": 3
+    },
+    {
+      "id": "png",
+      "label": "Retina 2x PNG",
+      "subtitle": "resvg + embedded font",
+      "badge": "storage",
+      "group": "outputs",
+      "layer": 3
+    },
+    {
+      "id": "ascii",
+      "label": "Unicode ASCII",
+      "subtitle": "Terminal & PR ready",
+      "badge": "client",
+      "group": "outputs",
+      "layer": 3
+    }
+  ],
+  "edges": [
+    { "from": "agent", "to": "mcp", "label": "tools/call" },
+    { "from": "mcp", "to": "layout", "label": "Unified IR" },
+    { "from": "mcp", "to": "verify", "label": "strict gate" },
+    { "from": "layout", "to": "svg", "label": "< 0.1ms" },
+    { "from": "layout", "to": "png", "label": "15ms 2x" },
+    { "from": "verify", "to": "ascii", "label": "zero-defect", "style": "dashed" }
+  ]
+}

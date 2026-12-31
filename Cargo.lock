@@ -283,7 +283,7 @@ checksum = "be1e0bca6c3637f992fc1cc7cbc52a78c1ef6db076dbf1059c4323d6a2048376"
 
 [[package]]
 name = "diagram-core"
-version = "0.2.0"
+version = "1.0.0"
 dependencies = [
  "proptest",
  "serde",
@@ -294,7 +294,7 @@ dependencies = [
 
 [[package]]
 name = "diagram-craft-cli"
-version = "0.2.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -306,7 +306,7 @@ dependencies = [
 
 [[package]]
 name = "diagram-render"
-version = "0.2.0"
+version = "1.0.0"
 dependencies = [
  "diagram-core",
  "resvg",

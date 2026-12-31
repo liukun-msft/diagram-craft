@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1129 554" width="1129" height="554" font-family="&apos;Noto Sans&apos;, &apos;Inter&apos;, -apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, sans-serif">
+  <defs>
+    <marker id="dc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="#7D8590"/></marker>
+    <marker id="dc-async" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="#7D8590" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="dc-cross" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 2 2 L 8 8 M 8 2 L 2 8" fill="none" stroke="#7D8590" stroke-width="1.8" stroke-linecap="round"/></marker>
+    <pattern id="dc-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#21262D"/></pattern>
+  </defs>
+  <rect width="1129" height="554" fill="#0D1117" rx="8"/>
+  <rect width="1129" height="554" fill="url(#dc-grid)" rx="8"/>
+  <text x="564.5" y="39.6" text-anchor="middle" font-size="18" font-weight="700" fill="#F0F6FC">AI Agent Deterministic Diagram Pipeline</text>
+  <g class="dc-groups">
+    <g data-group-id="clients">
+      <rect x="36" y="221" width="201" height="161" rx="10" fill="#12171F" stroke="#30363D" stroke-width="1.3" stroke-dasharray="5 4"/>
+      <text x="48" y="241" font-size="12" font-weight="700" letter-spacing="0.4" fill="#8B949E">AI Coding Agents</text>
+    </g>
+    <g data-group-id="engine">
+      <rect x="323" y="143" width="475" height="317" rx="10" fill="#12171F" stroke="#30363D" stroke-width="1.3" stroke-dasharray="5 4"/>
+      <text x="335" y="163" font-size="12" font-weight="700" letter-spacing="0.4" fill="#8B949E">diagram-craft Engine (Pure Rust)</text>
+    </g>
+    <g data-group-id="outputs">
+      <rect x="884" y="85" width="209" height="433" rx="10" fill="#12171F" stroke="#30363D" stroke-width="1.3" stroke-dasharray="5 4"/>
+      <text x="896" y="105" font-size="12" font-weight="700" letter-spacing="0.4" fill="#8B949E">Verified Artifacts</text>
+    </g>
+  </g>
+  <g class="dc-edges">
+    <path data-edge-id="e1" d="M 217 316.5 L 343 316.5" fill="none" stroke="#7D8590" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#dc-arrow)"/>
+    <path data-edge-id="e2" d="M 513 286.7 L 545 286.7 Q 553 286.7 553 278.7 L 553 257 Q 553 249 561 249 L 601 249" fill="none" stroke="#7D8590" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#dc-arrow)"/>
+    <path data-edge-id="e3" d="M 513 346.3 L 557.3 346.3 Q 565.3 346.3 565.3 354.3 L 565.3 385.5 Q 565.3 393.5 573.3 393.5 L 609.5 393.5" fill="none" stroke="#7D8590" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#dc-arrow)"/>
+    <path data-edge-id="e4" d="M 778 213.2 L 836 213.2 Q 844 213.2 844 205.2 L 844 189.5 Q 844 181.5 852 181.5 L 918 181.5" fill="none" stroke="#7D8590" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#dc-arrow)"/>
+    <path data-edge-id="e5" d="M 778 284.8 L 837 284.8 Q 845 284.8 845 292.8 L 845 308.5 Q 845 316.5 853 316.5 L 904 316.5" fill="none" stroke="#7D8590" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#dc-arrow)"/>
+    <path data-edge-id="e6" d="M 769.5 393.5 L 831.3 393.5 Q 839.3 393.5 839.3 401.5 L 839.3 443.5 Q 839.3 451.5 847.3 451.5 L 909 451.5" fill="none" stroke="#7D8590" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#dc-arrow)"/>
+  </g>
+  <g class="dc-nodes">
+    <g data-node-id="agent">
+      <rect x="56" y="273.5" width="161" height="91" rx="12" fill="#000000" opacity="0.35"/>
+      <rect x="56" y="271" width="161" height="91" rx="12" fill="#161B22" stroke="#3B434D" stroke-width="1.6"/>
+      <rect x="112" y="286" width="49" height="17" rx="8.5" fill="#2C1E4A"/>
+      <text x="136.5" y="298" text-anchor="middle" font-size="9.5" font-weight="700" letter-spacing="0.6" fill="#D2A8FF">AGENT</text>
+      <text x="136.5" y="323" text-anchor="middle" font-size="14" font-weight="600" fill="#E6EDF3">Claude / Copilot</text>
+      <text x="136.5" y="342" text-anchor="middle" font-size="14" font-weight="600" fill="#E6EDF3">/ Codex / Cursor</text>
+    </g>
+    <g data-node-id="mcp">
+      <rect x="343" y="272.5" width="170" height="93" rx="12" fill="#000000" opacity="0.35"/>
+      <rect x="343" y="270" width="170" height="93" rx="12" fill="#161B22" stroke="#3B434D" stroke-width="1.6"/>
+      <rect x="409" y="286" width="38" height="17" rx="8.5" fill="#13332C"/>
+      <text x="428" y="298" text-anchor="middle" font-size="9.5" font-weight="700" letter-spacing="0.6" fill="#56D364">GW</text>
+      <text x="428" y="323" text-anchor="middle" font-size="14" font-weight="600" fill="#E6EDF3">Stdio MCP Server</text>
+      <text x="428" y="342.5" text-anchor="middle" font-size="11.5" font-weight="400" fill="#8B949E">JSON-RPC 2.0</text>
+    </g>
+    <g data-node-id="layout">
+      <rect x="601" y="195.5" width="177" height="112" rx="12" fill="#000000" opacity="0.35"/>
+      <rect x="601" y="193" width="177" height="112" rx="12" fill="#161B22" stroke="#3B434D" stroke-width="1.6"/>
+      <rect x="670.5" y="209" width="38" height="17" rx="8.5" fill="#21262D"/>
+      <text x="689.5" y="221" text-anchor="middle" font-size="9.5" font-weight="700" letter-spacing="0.6" fill="#C9D1D9">SVC</text>
+      <text x="689.5" y="246" text-anchor="middle" font-size="14" font-weight="600" fill="#E6EDF3">Sugiyama &amp; Seq</text>
+      <text x="689.5" y="265" text-anchor="middle" font-size="14" font-weight="600" fill="#E6EDF3">Layout Engine</text>
+      <text x="689.5" y="284.5" text-anchor="middle" font-size="11.5" font-weight="400" fill="#8B949E">BTreeMap deterministic</text>
+    </g>
+    <g data-node-id="verify">
+      <rect x="609.5" y="349.5" width="160" height="93" rx="12" fill="#000000" opacity="0.35"/>
+      <rect x="609.5" y="347" width="160" height="93" rx="12" fill="#161B22" stroke="#3B434D" stroke-width="1.6"/>
+      <rect x="670.5" y="363" width="38" height="17" rx="8.5" fill="#132F3B"/>
+      <text x="689.5" y="375" text-anchor="middle" font-size="9.5" font-weight="700" letter-spacing="0.6" fill="#56D4DD">OBS</text>
+      <text x="689.5" y="400" text-anchor="middle" font-size="14" font-weight="600" fill="#E6EDF3">Visual Linter</text>
+      <text x="689.5" y="419.5" text-anchor="middle" font-size="11.5" font-weight="400" fill="#8B949E">Overlap &amp; clip check</text>
+    </g>
+    <g data-node-id="svg">
+      <rect x="918" y="137.5" width="141" height="93" rx="12" fill="#000000" opacity="0.35"/>
+      <rect x="918" y="135" width="141" height="93" rx="12" fill="#161B22" stroke="#3B434D" stroke-width="1.6"/>
+      <rect x="964" y="151" width="49" height="17" rx="8.5" fill="#13332C"/>
+      <text x="988.5" y="163" text-anchor="middle" font-size="9.5" font-weight="700" letter-spacing="0.6" fill="#56D364">CLOUD</text>
+      <text x="988.5" y="188" text-anchor="middle" font-size="14" font-weight="600" fill="#E6EDF3">Editorial SVG</text>
+      <text x="988.5" y="207.5" text-anchor="middle" font-size="11.5" font-weight="400" fill="#8B949E">4 curated themes</text>
+    </g>
+    <g data-node-id="png">
+      <rect x="904" y="272.5" width="169" height="93" rx="12" fill="#000000" opacity="0.35"/>
+      <rect x="904" y="270" width="169" height="93" rx="12" fill="#161B22" stroke="#3B434D" stroke-width="1.6"/>
+      <rect x="964" y="286" width="49" height="17" rx="8.5" fill="#1F2D46"/>
+      <text x="988.5" y="298" text-anchor="middle" font-size="9.5" font-weight="700" letter-spacing="0.6" fill="#79C0FF">STORE</text>
+      <text x="988.5" y="323" text-anchor="middle" font-size="14" font-weight="600" fill="#E6EDF3">Retina 2x PNG</text>
+      <text x="988.5" y="342.5" text-anchor="middle" font-size="11.5" font-weight="400" fill="#8B949E">resvg + embedded font</text>
+    </g>
+    <g data-node-id="ascii">
+      <rect x="909" y="407.5" width="159" height="93" rx="12" fill="#000000" opacity="0.35"/>
+      <rect x="909" y="405" width="159" height="93" rx="12" fill="#161B22" stroke="#3B434D" stroke-width="1.6"/>
+      <rect x="960.5" y="421" width="56" height="17" rx="8.5" fill="#21262D"/>
+      <text x="988.5" y="433" text-anchor="middle" font-size="9.5" font-weight="700" letter-spacing="0.6" fill="#C9D1D9">CLIENT</text>
+      <text x="988.5" y="458" text-anchor="middle" font-size="14" font-weight="600" fill="#E6EDF3">Unicode ASCII</text>
+      <text x="988.5" y="477.5" text-anchor="middle" font-size="11.5" font-weight="400" fill="#8B949E">Terminal &amp; PR ready</text>
+    </g>
+  </g>
+  <g class="dc-edge-labels">
+    <rect x="246" y="305" width="68" height="23" rx="5" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+    <text x="280" y="319.9" text-anchor="middle" font-size="12" font-weight="500" fill="#C9D1D9">tools/call</text>
+    <rect x="518" y="256.4" width="70" height="23" rx="5" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+    <text x="553" y="271.3" text-anchor="middle" font-size="12" font-weight="500" fill="#C9D1D9">Unified IR</text>
+    <rect x="528.3" y="358.4" width="74" height="23" rx="5" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+    <text x="565.3" y="373.3" text-anchor="middle" font-size="12" font-weight="500" fill="#C9D1D9">strict gate</text>
+    <rect x="817" y="185.9" width="54" height="23" rx="5" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+    <text x="844" y="200.8" text-anchor="middle" font-size="12" font-weight="500" fill="#C9D1D9">&lt; 0.1ms</text>
+    <rect x="816.5" y="289.2" width="57" height="23" rx="5" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+    <text x="845" y="304.1" text-anchor="middle" font-size="12" font-weight="500" fill="#C9D1D9">15ms 2x</text>
+    <rect x="799.8" y="411" width="79" height="23" rx="5" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+    <text x="839.3" y="425.9" text-anchor="middle" font-size="12" font-weight="500" fill="#C9D1D9">zero-defect</text>
+  </g>
+</svg>

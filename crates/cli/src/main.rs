@@ -1,3 +1,6 @@
+mod bench;
+mod mcp;
+
 use anyhow::{bail, Context, Result};
 use clap::{Parser, Subcommand, ValueEnum};
 use diagram_core::{
@@ -10,6 +13,8 @@ use std::fs;
 use std::io::{self, IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+
+const EMBEDDED_SKILL_MD: &str = include_str!("../../../SKILL.md");
 
 #[derive(Parser, Debug)]
 #[command(
@@ -143,6 +148,39 @@ enum Commands {
         /// Input file path, or '-' for stdin
         input: String,
     },
+
+    /// Start zero-dependency pure stdio JSON-RPC 2.0 MCP Server for AI agents
+    Mcp,
+
+    /// Print ready-to-paste MCP client configuration JSON (Claude Code, Copilot CLI, Codex, Cursor)
+    McpConfig {
+        /// Target client preset: generic, claude, copilot, codex, cursor
+        #[arg(long, default_value = "generic")]
+        client: String,
+    },
+
+    /// Manage the built-in AI Agent SKILL.md
+    Skill {
+        #[command(subcommand)]
+        action: SkillAction,
+    },
+
+    /// Run built-in reproducible benchmarks across all 4 diagram types & measure binary size
+    Bench {
+        /// Number of iterations per diagram type
+        #[arg(short = 'n', long, default_value_t = 15)]
+        iterations: usize,
+
+        /// Emit benchmark results as JSON
+        #[arg(long)]
+        json: bool,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+enum SkillAction {
+    /// Print the embedded SKILL.md to stdout
+    Print,
 }
 
 #[derive(Copy, Clone, Debug, PartialEq, Eq, ValueEnum)]
@@ -375,6 +413,42 @@ fn run() -> Result<ExitCode> {
                 "warnings": report.warnings,
             });
             println!("{}", serde_json::to_string_pretty(&summary)?);
+            Ok(ExitCode::SUCCESS)
+        }
+
+        Commands::Mcp => {
+            mcp::run_mcp_server()?;
+            Ok(ExitCode::SUCCESS)
+        }
+
+        Commands::McpConfig { client } => {
+            let cfg = match client.to_ascii_lowercase().as_str() {
+                "codex" => {
+                    "[mcp_servers.diagram-craft]\ncommand = \"diagram-craft\"\nargs = [\"mcp\"]\n"
+                        .to_string()
+                }
+                _ => serde_json::to_string_pretty(&serde_json::json!({
+                    "mcpServers": {
+                        "diagram-craft": {
+                            "command": "diagram-craft",
+                            "args": ["mcp"]
+                        }
+                    }
+                }))?,
+            };
+            println!("{cfg}");
+            Ok(ExitCode::SUCCESS)
+        }
+
+        Commands::Skill { action } => match action {
+            SkillAction::Print => {
+                print!("{EMBEDDED_SKILL_MD}");
+                Ok(ExitCode::SUCCESS)
+            }
+        },
+
+        Commands::Bench { iterations, json } => {
+            bench::run_bench(iterations, json)?;
             Ok(ExitCode::SUCCESS)
         }
     }

@@ -1,0 +1,36 @@
+erDiagram
+    title E-Commerce Order Domain Model
+    CUSTOMER ||--o{ ORDER : places
+    ORDER ||--|{ LINE_ITEM : contains
+    PRODUCT ||--o{ LINE_ITEM : "referenced by"
+    ORDER ||--o| PAYMENT : "settled via"
+    CUSTOMER {
+        uuid id PK
+        string email UK
+        string full_name
+        timestamp created_at
+    }
+    ORDER {
+        uuid id PK
+        uuid customer_id FK
+        decimal total_usd
+        string status
+    }
+    LINE_ITEM {
+        uuid id PK
+        uuid order_id FK
+        uuid product_id FK
+        int quantity
+    }
+    PRODUCT {
+        uuid id PK
+        string sku UK
+        string title
+        decimal price_usd
+    }
+    PAYMENT {
+        uuid id PK
+        uuid order_id FK
+        string provider
+        string state
+    }

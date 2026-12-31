@@ -1,0 +1,69 @@
+name: Record Demo GIF
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    name: Record docs/demo.gif with VHS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build release binary and install to PATH
+        run: |
+          cargo build --release --bin diagram-craft
+          sudo install -m 0755 target/release/diagram-craft /usr/local/bin/diagram-craft
+          diagram-craft --version
+
+      - name: Prepare demo workspace fixtures
+        run: |
+          mkdir -p /tmp/dc-demo
+          cat <<'EOF' > /tmp/dc-demo/draft.mmd
+          flowchart LR
+              A[Auth Gateway (OAuth2 / OIDC) with an overly long unquoted single-line label] --> B(Session Service)
+              A --> B
+              B --> C[(Primary DB)]
+              D[Orphan Debug Node]
+          EOF
+
+          cat <<'EOF' > /tmp/dc-demo/v1.mmd
+          flowchart LR
+              C([Client]) --> GW[API Gateway]
+              GW -->|HTTP| AUTH(Auth Service)
+              GW -->|HTTP| ORD(Order Service)
+              AUTH --> DB[(PostgreSQL)]
+              ORD --> DB
+          EOF
+
+          cat <<'EOF' > /tmp/dc-demo/v2.mmd
+          flowchart LR
+              C([Client]) --> GW[Edge Gateway]
+              GW -->|gRPC| AUTH(Auth Service)
+              GW -->|gRPC| ORD(Order Service)
+              AUTH --> CACHE[(Redis Cache)]
+              AUTH --> DB[(PostgreSQL)]
+              ORD --> DB
+          EOF
+
+      - name: Record terminal demo with VHS
+        uses: charmbracelet/vhs-action@v3
+        with:
+          path: docs/demo.tape
+
+      - name: Commit and push docs/demo.gif
+        run: |
+          git config user.name "liukun-msft"
+          git config user.email "liuku@microsoft.com"
+          git add docs/demo.gif
+          if git diff --cached --quiet; then
+            echo "docs/demo.gif unchanged"
+          else
+            git commit -m "docs: record terminal demo GIF via VHS"
+            git push origin HEAD:main
+          fi

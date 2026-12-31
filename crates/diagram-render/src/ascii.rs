@@ -404,9 +404,9 @@ fn render_sequence_ascii(layout: &LayoutResult) -> String {
     let lifeline_start = y;
 
     // Draw lifelines first, then messages over them.
-    let est_bottom = lifeline_start + layout.messages.len() * 3 + 2;
+    let est_bottom = lifeline_start + layout.messages.len() * 3;
     for &lx in &lane_x {
-        grid.draw_vline(lx, lifeline_start, est_bottom, '│');
+        grid.draw_vline(lx, lifeline_start, est_bottom.saturating_sub(1), '│');
     }
 
     for pm in &layout.messages {

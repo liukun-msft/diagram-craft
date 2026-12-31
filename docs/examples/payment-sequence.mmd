@@ -1,0 +1,18 @@
+sequenceDiagram
+    title OAuth2 & Payment Checkout Sequence
+    actor U as Customer
+    participant API as Checkout API
+    participant AUTH as OAuth2 Auth
+    participant PG as Payment Gateway
+    U->>+API: POST /v1/checkout
+    API->>+AUTH: Verify JWT & scopes
+    AUTH-->>-API: 200 Active session
+    Note over API: Enforce idempotency key
+    alt Risk score approved
+        API->>+PG: Authorize & capture
+        PG-->>-API: 200 tx_settled
+        API->>API: Append ledger event
+        API-->>U: 201 Receipt issued
+    else Fraud check declined
+        API-->>-U: 402 Payment declined
+    end

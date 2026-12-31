@@ -567,6 +567,14 @@ fn render_entity_card(
         t = xml_escape(&pn.node.label)
     );
 
+    let max_type_w = pn
+        .node
+        .attributes
+        .iter()
+        .map(|a| diagram_core::metrics::measure_text(&a.attr_type, 11.5, false).width)
+        .fold(52.0f64, f64::max);
+    let name_x = r.x + 14.0 + max_type_w + 16.0;
+
     let row_h = 24.0;
     for (idx, attr) in pn.node.attributes.iter().enumerate() {
         let row_y = r.y + header_h + idx as f64 * row_h;
@@ -585,12 +593,11 @@ fn render_entity_card(
         let _ = writeln!(
             svg,
             r#"      <text x="{x}" y="{by}" font-size="11.5" fill="{sub}">{t}</text>"#,
-            x = fmt_f(r.x + 12.0),
+            x = fmt_f(r.x + 14.0),
             by = fmt_f(baseline),
             sub = theme.node_subtitle,
             t = xml_escape(&attr.attr_type)
         );
-        let name_x = r.x + 76.0;
         let _ = writeln!(
             svg,
             r#"      <text x="{x}" y="{by}" font-size="12" font-weight="600" fill="{tc}">{n}</text>"#,
