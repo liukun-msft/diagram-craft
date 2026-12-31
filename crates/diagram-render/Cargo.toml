@@ -1,0 +1,15 @@
+[package]
+name = "diagram-render"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Publication-grade SVG, pure-Rust PNG, and Unicode ASCII renderers for diagram-craft"
+
+[dependencies]
+diagram-core = { path = "../diagram-core" }
+resvg = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+ttf-noto-sans = { workspace = true }

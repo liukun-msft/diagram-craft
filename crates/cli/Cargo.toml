@@ -1,0 +1,20 @@
+[package]
+name = "diagram-craft-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "CLI and zero-dependency stdio MCP server for diagram-craft"
+
+[[bin]]
+name = "diagram-craft"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = { workspace = true }
+clap = { workspace = true }
+diagram-core = { path = "../diagram-core" }
+diagram-render = { path = "../diagram-render" }
+serde = { workspace = true }
+serde_json = { workspace = true }
